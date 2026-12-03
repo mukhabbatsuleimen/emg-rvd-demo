@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {situation,situationHTML,saveSituation} from '../situation.js';
+import {seed,act,accounts} from '../domain.js';
+test('Known signal has labelled demo chronology, metrics and recommendation',()=>{const e=seed().events[0],s=situation(e);assert.equal(s.metrics[0][1],'14 → 21 кН·м');assert.match(s.source,/Демонстрационная/);assert.match(situationHTML(e),/Рекомендуемое следующее действие/);assert.match(situationHTML(e),/Действия ещё не зафиксированы/)});
+test('Unknown events never inherit unrelated telemetry',()=>{const s=situation({id:'new',type:'tech',title:'Новый сигнал'});assert.equal(s.metrics.length,0);assert.match(s.before,/не приложена/)});
+test('Real workflow actions appear separately from the demo prehistory',()=>{const db=seed(),e=db.events[0];act(db,accounts.find(a=>a.id==='duty-a'),'take',e.id,{});assert.doesNotMatch(situationHTML(e),/Действия ещё не зафиксированы/);assert.match(situationHTML(e),/Сәрсенов А/)});
+test('Context edits survive serialization, validate rows and escape content',()=>{const e=seed().events[0],p={operation:'Бурение',before:'Проверили режим',finding:'<script>bad</script>',recommendation:'Сверить данные',metrics:'SPP | 16 → 19 | +3'};const before=e.state;saveSituation(e,p,'duty-a','2026-12-03T01:00:00Z');const copy=JSON.parse(JSON.stringify(e));assert.equal(situation(copy).metrics[0][2],'+3');assert.equal(e.state,before);assert.match(situationHTML(copy),/&lt;script&gt;/);assert.throws(()=>saveSituation(e,{...p,metrics:'ошибка'},'duty-a'));assert.equal(e.thread.at(-1).action,'situation')});
