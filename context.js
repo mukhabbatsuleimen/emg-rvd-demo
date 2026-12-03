@@ -1,4 +1,4 @@
-import {personName} from './people.js';
+import {compactName as personName} from './people.js?v=12';
 import {roles,isTask,taskRole,step} from './domain.js?v=10';
 export const layers={governance:{id:1,name:'Портфельный / экспертный',short:'Экспертиза',color:'#1E3A8A'},realtime:{id:2,name:'Оперативно-ситуационный · 24/7',short:'ЦИО · 24/7',color:'#D97706'},asset:{id:3,name:'Промыслово-тактический',short:'Промысел',color:'#059669'},field:{id:4,name:'Полевой исполнительский',short:'Поле',color:'#475569'}};
 export const roleLayers={expert:'governance',geology:'governance',pgim:'governance',service:'governance',duty:'realtime',engineer:'realtime',asset:'asset',petro:'asset',gti:'field',contractor:'field',master:'field',supervisor:'field',geonav:'field'};
